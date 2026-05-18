@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YouTube Creator Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Sora:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #07080a;
+      --s1:       #0e1014;
+      --s2:       #141720;
+      --border:   #1e2230;
+      --border2:  #252a3a;
+      --accent:   #4f7cff;
+      --accent2:  #7c4fff;
+      --green:    #22d37a;
+      --red:      #ff4f6d;
+      --yellow:   #ffc947;
+      --text:     #dde2f0;
+      --muted:    #666e8a;
+      --dim:      #333a50;
+      --ff:       'Outfit', system-ui, sans-serif;
+      --ff2:      'Sora', system-ui, sans-serif;
+      --mono:     'JetBrains Mono', monospace;
+      --r:        10px;
+
+      /* niche colors */
+      --kids:   #ff6b9d;
+      --edu:    #4f7cff;
+      --ent:    #ffc947;
+      --life:   #22d37a;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--ff);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    /* ── Layout ───────────────────────────────────────────── */
+    .app { display: flex; min-height: 100vh; }
+
+    /* ── Sidebar ──────────────────────────────────────────── */
+    .sidebar {
+      width: 230px;
+      min-height: 100vh;
+      background: var(--s1);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      z-index: 100;
+      overflow-y: auto;
+    }
+
+    .logo {
+      padding: 24px 20px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .logo-mark {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+    .logo-icon {
+      width: 32px; height: 32px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+    }
+    .logo-name {
+      font-family: var(--ff2);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .logo-sub {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+
+    .channel-pill {
+      margin: 12px 16px;
+      padding: 10px 12px;
+      background: var(--s2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+    }
+    .channel-pill.show { display: flex; }
+    .channel-pill img {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--border2);
+    }
+    .channel-pill .cp-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .channel-pill .cp-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      flex-shrink: 0;
+      margin-left: auto;
+      box-shadow: 0 0 6px var(--green);
+    }
+
+    .nav { flex: 1; padding: 8px 0; }
+
+    .nav-label {
+      padding: 12px 20px 4px;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--dim);
+      font-weight: 600;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 20px;
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+      border-left: 2px solid transparent;
+      transition: all 0.15s;
+      text-decoration: none;
+      user-select: none;
+    }
+    .nav-item:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+    .nav-item.active { color: var(--accent); border-left-color: var(--accent); background: rgba(79,124,255,0.07); }
+    .nav-item .ni { font-size: 15px; width: 18px; text-align: center; }
+
+    .sidebar-footer {
+      padding: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── Main ─────────────────────────────────────────────── */
+    .main { margin-left: 230px; flex: 1; }
+
+    .topbar {
+      padding: 16px 28px;
+      border-bottom: 1px solid var(--border);
+      background: var(--s1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .tb-title {
+      font-family: var(--ff2);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .tb-right { display: flex; align-items: center; gap: 10px; }
+    .status-dot {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .status-dot.connected { color: var(--green); }
+    .status-dot.connected::before {
+      content: '';
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+    .status-dot.disconnected::before {
+      content: '';
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--dim);
+    }
+
+    .content { padding: 28px; }
+
+    /* ── Pages ────────────────────────────────────────────── */
+    .page { display: none; animation: fadeIn 0.2s ease; }
+    .page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+    /* ── Buttons ──────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 18px;
+      border-radius: 8px;
+      font-family: var(--ff);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.15s;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #6b91ff; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(79,124,255,0.3); }
+    .btn-ghost { background: transparent; border: 1px solid var(--border2); color: var(--muted); }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--text); }
+    .btn-danger { background: transparent; border: 1px solid rgba(255,79,109,0.3); color: var(--red); }
+    .btn-danger:hover { background: rgba(255,79,109,0.08); }
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
+    .btn-lg { padding: 13px 28px; font-size: 15px; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+
+    /* ── Connect page ─────────────────────────────────────── */
+    .connect-wrap {
+      max-width: 460px;
+      margin: 80px auto;
+      text-align: center;
+    }
+    .connect-icon {
+      width: 80px; height: 80px;
+      background: linear-gradient(135deg, rgba(79,124,255,0.15), rgba(124,79,255,0.15));
+      border: 1px solid rgba(79,124,255,0.2);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 36px;
+      margin: 0 auto 24px;
+    }
+    .connect-wrap h1 {
+      font-family: var(--ff2);
+      font-size: 30px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .connect-wrap p { color: var(--muted); font-size: 14px; margin-bottom: 28px; line-height: 1.7; }
+
+    /* ── Stats grid ───────────────────────────────────────── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .stat {
+      background: var(--s1);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 18px 20px;
+      transition: border-color 0.15s;
+    }
+    .stat:hover { border-color: var(--border2); }
+    .stat-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    .stat-val {
+      font-family: var(--ff2);
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1;
+    }
+    .stat-sub { font-size: 11px; color: var(--dim); margin-top: 4px; }
+
+    /* ── Channel header ───────────────────────────────────── */
+    .ch-header {
+      background: var(--s1);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .ch-header img {
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      border: 2px solid var(--border2);
+      object-fit: cover;
+    }
+    .ch-header h2 { font-family: var(--ff2); font-size: 20px; font-weight: 700; }
+    .ch-header p  { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* ── Cards ────────────────────────────────────────────── */
+    .card {
+      background: var(--s1);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 22px 24px;
+    }
+    .card-h { font-family: var(--ff2); font-size: 16px; font-weight: 700; margin-bottom: 2px; }
+    .card-sub { font-size: 12px; color: var(--muted); margin-bottom: 18px; }
+
+    /* ── Video list ───────────────────────────────────────── */
+    .vlist { display: flex; flex-direction: column; gap: 10px; }
+    .vi {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      padding: 14px;
+      background: var(--s1);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      transition: border-color 0.15s;
+    }
+    .vi:hover { border-color: var(--border2); }
+    .vi-thumb {
+      width: 116px; height: 66px;
+      border-radius: 6px;
+      object-fit: cover;
+      background: var(--s2);
+      flex-shrink: 0;
+    }
+    .vi-info { flex: 1; min-width: 0; }
+    .vi-title { font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 3px; }
+    .vi-meta  { font-size: 11px; color: var(--muted); margin-bottom: 7px; }
+    .vi-stats { display: flex; gap: 12px; font-size: 12px; color: var(--muted); }
+    .vi-actions { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+    .badge-private  { background: rgba(100,100,120,0.15); color: var(--muted); border: 1px solid var(--border); }
+    .badge-unlisted { background: rgba(255,201,71,0.1);   color: var(--yellow); border: 1px solid rgba(255,201,71,0.3); }
+    .badge-public   { background: rgba(34,211,122,0.1);   color: var(--green);  border: 1px solid rgba(34,211,122,0.3); }
+
+    /* ── Forms ────────────────────────────────────────────── */
+    .fg { margin-bottom: 16px; }
+    .flabel {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .finput, .fsel, .ftextarea {
+      width: 100%;
+      background: var(--s2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 13px;
+      color: var(--text);
+      font-family: var(--ff);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .finput:focus, .fsel:focus, .ftextarea:focus { border-color: var(--accent); }
+    .ftextarea { resize: vertical; min-height: 88px; }
+    .fsel option { background: var(--s2); }
+
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    /* Drop zone */
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: var(--r);
+      padding: 44px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 18px;
+    }
+    .dropzone:hover, .dropzone.over { border-color: var(--accent); background: rgba(79,124,255,0.04); }
+    .dropzone .dz-icon { font-size: 38px; margin-bottom: 10px; }
+    .dropzone p { color: var(--muted); font-size: 13px; }
+    .dropzone strong { color: var(--accent); }
+    .dropzone input { display: none; }
+
+    .prog-wrap { background: var(--s2); border-radius: 4px; height: 5px; overflow: hidden; margin: 8px 0; }
+    .prog-bar  { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 4px; transition: width 0.4s; width: 0%; }
+
+    /* ── Analytics ────────────────────────────────────────── */
+    .filter-row { display: flex; gap: 8px; margin-bottom: 22px; flex-wrap: wrap; align-items: center; }
+    .fp {
+      padding: 6px 14px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .fp:hover { border-color: var(--border2); color: var(--text); }
+    .fp.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .date-pair { display: flex; gap: 8px; align-items: center; }
+    .di {
+      background: var(--s2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 10px;
+      color: var(--text);
+      font-size: 12px;
+      outline: none;
+    }
+    .di:focus { border-color: var(--accent); }
+
+    .chart-box {
+      background: var(--s1);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+    .chart-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 14px; }
+    .bar-chart { display: flex; align-items: flex-end; gap: 3px; height: 110px; }
+    .bc { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; cursor: pointer; }
+    .b  { width: 100%; border-radius: 3px 3px 0 0; min-height: 3px; transition: all 0.15s; background: var(--accent); opacity: 0.5; }
+    .bc:hover .b { opacity: 1; }
+    .bl { font-size: 8px; color: var(--dim); margin-top: 4px; }
+
+    /* ── Planner ──────────────────────────────────────────── */
+    .niche-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+    .nt {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .nt.active-kids { background: rgba(255,107,157,0.1); border-color: var(--kids); color: var(--kids); }
+    .nt.active-edu  { background: rgba(79,124,255,0.1);  border-color: var(--edu);  color: var(--edu);  }
+    .nt.active-ent  { background: rgba(255,201,71,0.1);  border-color: var(--ent);  color: var(--ent);  }
+    .nt.active-life { background: rgba(34,211,122,0.1);  border-color: var(--life); color: var(--life); }
+
+    .niche-form { display: none; }
+    .niche-form.show { display: block; }
+
+    .niche-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 18px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .niche-header.kids { background: rgba(255,107,157,0.08); border: 1px solid rgba(255,107,157,0.2); color: var(--kids); }
+    .niche-header.edu  { background: rgba(79,124,255,0.08);  border: 1px solid rgba(79,124,255,0.2);  color: var(--edu);  }
+    .niche-header.ent  { background: rgba(255,201,71,0.08);  border: 1px solid rgba(255,201,71,0.2);  color: var(--ent);  }
+    .niche-header.life { background: rgba(34,211,122,0.08);  border: 1px solid rgba(34,211,122,0.2);  color: var(--life); }
+
+    .planner-out-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 20px; }
+    @media (max-width: 860px) { .planner-out-grid { grid-template-columns: 1fr; } }
+    .po-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 7px; }
+    .po-content {
+      background: var(--s2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      font-size: 12px;
+      font-family: var(--mono);
+      line-height: 1.7;
+      white-space: pre-wrap;
+      color: var(--text);
+      min-height: 130px;
+    }
+    .po-copy {
+      display: inline-block;
+      margin-top: 7px;
+      padding: 4px 12px;
+      border-radius: 5px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .po-copy:hover { border-color: var(--accent); color: var(--accent); }
+    .po-copy.ok { color: var(--green); border-color: rgba(34,211,122,0.3); }
+
+    /* ── Alerts ───────────────────────────────────────────── */
+    .alert {
+      padding: 11px 15px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .alert-e { background: rgba(255,79,109,0.07); border: 1px solid rgba(255,79,109,0.2); color: #ff8096; }
+    .alert-s { background: rgba(34,211,122,0.07); border: 1px solid rgba(34,211,122,0.2); color: #5affa9; }
+    .alert-i { background: rgba(79,124,255,0.07); border: 1px solid rgba(79,124,255,0.2); color: #7ea8ff; }
+
+    /* ── Loading & empty ──────────────────────────────────── */
+    .spinner {
+      display: inline-block;
+      width: 18px; height: 18px;
+      border: 2px solid var(--border2);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 56px; color: var(--muted); font-size: 13px; }
+    .empty { text-align: center; padding: 56px 20px; color: var(--muted); }
+    .empty .ei { font-size: 36px; margin-bottom: 10px; }
+
+    /* ── Table ────────────────────────────────────────────── */
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th { text-align: left; padding: 8px 10px; color: var(--muted); font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 1px solid var(--border); }
+    td { padding: 8px 10px; border-bottom: 1px solid var(--border); color: var(--text); }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,0.01); }
+
+    /* ── Misc ─────────────────────────────────────────────── */
+    .mb4  { margin-bottom: 14px; }
+    .mb6  { margin-bottom: 22px; }
+    .mt4  { margin-top: 14px; }
+    .g    { color: var(--green); }
+    .r    { color: var(--red); }
+    .y    { color: var(--yellow); }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ── Sidebar ─────────────────────────────────────────── -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-mark">
+        <div class="logo-icon">🎬</div>
+        <div class="logo-name">CreatorHub</div>
+      </div>
+      <div class="logo-sub">YouTube Dashboard</div>
+    </div>
+
+    <div class="channel-pill" id="cpill">
+      <img id="cpillImg" src="" alt="" />
+      <div class="cp-name" id="cpillName">Channel</div>
+      <div class="cp-dot"></div>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-label">Overview</div>
+      <a class="nav-item active" data-page="dashboard" onclick="go('dashboard')">
+        <span class="ni">📊</span> Dashboard
+      </a>
+      <a class="nav-item" data-page="videos" onclick="go('videos')">
+        <span class="ni">🎬</span> Video Manager
+      </a>
+
+      <div class="nav-label">Tools</div>
+      <a class="nav-item" data-page="upload" onclick="go('upload')">
+        <span class="ni">⬆️</span> Upload Video
+      </a>
+      <a class="nav-item" data-page="analytics" onclick="go('analytics')">
+        <span class="ni">📈</span> Analytics
+      </a>
+
+      <div class="nav-label">Content Planner</div>
+      <a class="nav-item" data-page="planner" onclick="go('planner')">
+        <span class="ni">🧒</span> Kids & Family
+      </a>
+      <a class="nav-item" data-page="planner" onclick="go('planner'); switchNiche('edu')">
+        <span class="ni">📚</span> Education
+      </a>
+      <a class="nav-item" data-page="planner" onclick="go('planner'); switchNiche('ent')">
+        <span class="ni">🎭</span> Entertainment
+      </a>
+      <a class="nav-item" data-page="planner" onclick="go('planner'); switchNiche('life')">
+        <span class="ni">💪</span> Lifestyle & Fitness
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="btn btn-ghost btn-sm" id="connectBtn" onclick="startOAuth()" style="width:100%">
+        Connect YouTube
+      </button>
+    </div>
+  </aside>
+
+  <!-- ── Main ────────────────────────────────────────────── -->
+  <main class="main">
+    <div class="topbar">
+      <div class="tb-title" id="ptitle">Dashboard</div>
+      <div class="tb-right">
+        <div class="status-dot disconnected" id="statusDot">Not connected</div>
+        <button class="btn btn-danger btn-sm" id="disconnectBtn" style="display:none" onclick="disconnect()">Disconnect</button>
+      </div>
+    </div>
+
+    <div class="content">
+      <div id="gAlert" style="display:none"></div>
+
+      <!-- ── Connect ──────────────────────────────── -->
+      <div class="page active" id="page-connect">
+        <div class="connect-wrap">
+          <div class="connect-icon">▶️</div>
+          <h1>Connect Your Channel</h1>
+          <p>Link your YouTube account to view stats, upload videos, track analytics, and plan content — all in one place.</p>
+          <button class="btn btn-primary btn-lg" onclick="startOAuth()">
+            Connect YouTube Channel
+          </button>
+          <p style="margin-top:14px;font-size:12px;color:var(--muted)">You'll be redirected to Google to grant access.</p>
+        </div>
+      </div>
+
+      <!-- ── Dashboard ────────────────────────────── -->
+      <div class="page" id="page-dashboard">
+        <div id="dashContent"><div class="loading"><div class="spinner"></div> Loading…</div></div>
+      </div>
+
+      <!-- ── Videos ───────────────────────────────── -->
+      <div class="page" id="page-videos">
+        <div class="card mb4">
+          <div class="card-h">Video Manager</div>
+          <div class="card-sub">Your recent uploads with live stats.</div>
+          <button class="btn btn-ghost btn-sm" onclick="loadVideos()">↻ Refresh</button>
+        </div>
+        <div id="vidContent"><div class="loading"><div class="spinner"></div> Loading…</div></div>
+      </div>
+
+      <!-- ── Upload ────────────────────────────────── -->
+      <div class="page" id="page-upload">
+        <div class="card">
+          <div class="card-h">Upload Video</div>
+          <div class="card-sub">Upload directly to your YouTube channel from here.</div>
+
+          <div id="upAlert" style="display:none"></div>
+
+          <div class="dropzone" id="dz" onclick="document.getElementById('vfile').click()">
+            <div class="dz-icon">📁</div>
+            <p id="dzText"><strong>Click to choose</strong> or drag & drop a video</p>
+            <p style="font-size:11px;margin-top:5px;color:var(--dim)">MP4, MOV, AVI, MKV, WEBM — up to 15 GB</p>
+            <input type="file" id="vfile" accept="video/*" onchange="onFileSelect(this)" />
+          </div>
+
+          <div class="row2">
+            <div class="fg">
+              <label class="flabel">Title *</label>
+              <input type="text" class="finput" id="upTitle" placeholder="Your video title" />
+            </div>
+            <div class="fg">
+              <label class="flabel">Category</label>
+              <select class="fsel" id="upCat">
+                <option value="22">People & Blogs</option>
+                <option value="26">How-to & Style</option>
+                <option value="27">Education</option>
+                <option value="20">Gaming</option>
+                <option value="17">Sports</option>
+                <option value="19">Travel & Events</option>
+                <option value="24">Entertainment</option>
+                <option value="25">News & Politics</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="fg">
+            <label class="flabel">Description</label>
+            <textarea class="ftextarea" id="upDesc" placeholder="Describe your video…"></textarea>
+          </div>
+
+          <div class="row2">
+            <div class="fg">
+              <label class="flabel">Tags (comma separated)</label>
+              <input type="text" class="finput" id="upTags" placeholder="tag1, tag2, tag3" />
+            </div>
+            <div class="fg">
+              <label class="flabel">Privacy</label>
+              <select class="fsel" id="upPrivacy">
+                <option value="private">Private</option>
+                <option value="unlisted">Unlisted</option>
+                <option value="public">Public</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="upProg" style="display:none;margin-bottom:14px">
+            <div class="prog-wrap"><div class="prog-bar" id="progBar"></div></div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px" id="progTxt">Uploading…</div>
+          </div>
+
+          <button class="btn btn-primary" id="upBtn" onclick="doUpload()">⬆ Upload to YouTube</button>
+        </div>
+      </div>
+
+      <!-- ── Analytics ─────────────────────────────── -->
+      <div class="page" id="page-analytics">
+        <div class="filter-row">
+          <button class="fp" onclick="setPreset('7days',this)">7 Days</button>
+          <button class="fp active" onclick="setPreset('28days',this)">28 Days</button>
+          <button class="fp" onclick="setPreset('thisMonth',this)">This Month</button>
+          <button class="fp" onclick="setPreset('custom',this)">Custom</button>
+          <div class="date-pair" id="customPair" style="display:none">
+            <input type="date" class="di" id="dStart" />
+            <span style="color:var(--dim)">→</span>
+            <input type="date" class="di" id="dEnd" />
+            <button class="btn btn-primary btn-sm" onclick="loadAnalytics()">Apply</button>
+          </div>
+        </div>
+        <div id="analyticsContent"><div class="loading"><div class="spinner"></div> Loading analytics…</div></div>
+      </div>
+
+      <!-- ── Planner ───────────────────────────────── -->
+      <div class="page" id="page-planner">
+        <div class="card mb6">
+          <div class="card-h">Content Planner</div>
+          <div class="card-sub">AI-powered video metadata generator. Pick your niche and fill in the details.</div>
+
+          <div class="niche-tabs">
+            <button class="nt active-kids" id="nt-kids" onclick="switchNiche('kids')">🧒 Kids & Family</button>
+            <button class="nt" id="nt-edu"  onclick="switchNiche('edu')">📚 Education</button>
+            <button class="nt" id="nt-ent"  onclick="switchNiche('ent')">🎭 Entertainment</button>
+            <button class="nt" id="nt-life" onclick="switchNiche('life')">💪 Lifestyle & Fitness</button>
+          </div>
+
+          <!-- Kids form -->
+          <div class="niche-form show" id="nf-kids">
+            <div class="niche-header kids">🧒 Kids & Family Content</div>
+            <div class="row2">
+              <div class="fg">
+                <label class="flabel">Video Topic</label>
+                <input type="text" class="finput" id="k-topic" placeholder="e.g. Learning colors with clay, Bedtime stories" />
+              </div>
+              <div class="fg">
+                <label class="flabel">Video Format</label>
+                <select class="fsel" id="k-format">
+                  <option value="educational">Educational / Learning</option>
+                  <option value="storytime">Storytime / Read-Aloud</option>
+                  <option value="craft">Craft / DIY for Kids</option>
+                  <option value="song">Kids Song / Nursery Rhyme</option>
+                  <option value="challenge">Family Challenge / Game</option>
+                  <option value="routine">Day in the Life / Family Routine</option>
+                  <option value="review">Toy Review / Unboxing</option>
+                </select>
+              </div>
+            </div>
+            <div class="fg">
+              <label class="flabel">Age Group</label>
+              <select class="fsel" id="k-age">
+                <option value="toddlers">Toddlers (1–3)</option>
+                <option value="preschool">Preschool (3–5)</option>
+                <option value="early">Early Kids (5–8)</option>
+                <option value="tween">Tweens (8–12)</option>
+                <option value="family">All Ages / Family</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" onclick="generatePlanner('kids')">✨ Generate Ideas</button>
+          </div>
+
+          <!-- Education form -->
+          <div class="niche-form" id="nf-edu">
+            <div class="niche-header edu">📚 Education & Tutorials</div>
+            <div class="row2">
+              <div class="fg">
+                <label class="flabel">Subject / Topic</label>
+                <input type="text" class="finput" id="e-topic" placeholder="e.g. Python basics, Algebra, English grammar" />
+              </div>
+              <div class="fg">
+                <label class="flabel">Format</label>
+                <select class="fsel" id="e-format">
+                  <option value="tutorial">Step-by-step Tutorial</option>
+                  <option value="explained">Concept Explained Simply</option>
+                  <option value="howto">How-To Guide</option>
+                  <option value="course">Mini Course / Series Episode</option>
+                  <option value="tips">Top Tips / Study Hacks</option>
+                  <option value="qa">Q&A / Common Mistakes</option>
+                </select>
+              </div>
+            </div>
+            <div class="fg">
+              <label class="flabel">Target Audience</label>
+              <select class="fsel" id="e-audience">
+                <option value="beginners">Complete Beginners</option>
+                <option value="students">School / University Students</option>
+                <option value="professionals">Working Professionals</option>
+                <option value="kids">Kids learning a subject</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" onclick="generatePlanner('edu')">✨ Generate Ideas</button>
+          </div>
+
+          <!-- Entertainment form -->
+          <div class="niche-form" id="nf-ent">
+            <div class="niche-header ent">🎭 Entertainment & Vlogs</div>
+            <div class="row2">
+              <div class="fg">
+                <label class="flabel">Video Concept</label>
+                <input type="text" class="finput" id="n-topic" placeholder="e.g. 24 hours challenge, Cooking blindfolded" />
+              </div>
+              <div class="fg">
+                <label class="flabel">Format</label>
+                <select class="fsel" id="n-format">
+                  <option value="vlog">Daily Vlog</option>
+                  <option value="challenge">Viral Challenge</option>
+                  <option value="reaction">Reaction Video</option>
+                  <option value="prank">Prank / Skit</option>
+                  <option value="storytime">Storytime</option>
+                  <option value="collab">Collaboration</option>
+                  <option value="shorts">YouTube Short</option>
+                </select>
+              </div>
+            </div>
+            <div class="fg">
+              <label class="flabel">Vibe / Tone</label>
+              <select class="fsel" id="n-vibe">
+                <option value="funny">Funny / Comedic</option>
+                <option value="heartfelt">Heartfelt / Emotional</option>
+                <option value="exciting">Exciting / High Energy</option>
+                <option value="chill">Chill / Relaxed</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" onclick="generatePlanner('ent')">✨ Generate Ideas</button>
+          </div>
+
+          <!-- Lifestyle form -->
+          <div class="niche-form" id="nf-life">
+            <div class="niche-header life">💪 Lifestyle & Fitness</div>
+            <div class="row2">
+              <div class="fg">
+                <label class="flabel">Topic</label>
+                <input type="text" class="finput" id="l-topic" placeholder="e.g. 30-day abs, Healthy meal prep, Morning routine" />
+              </div>
+              <div class="fg">
+                <label class="flabel">Format</label>
+                <select class="fsel" id="l-format">
+                  <option value="workout">Workout / Exercise Video</option>
+                  <option value="routine">Morning / Evening Routine</option>
+                  <option value="mealprep">Meal Prep / Healthy Eating</option>
+                  <option value="transformation">Transformation / Progress</option>
+                  <option value="tips">Fitness Tips / Advice</option>
+                  <option value="challenge">30-Day Challenge</option>
+                  <option value="review">Product / Supplement Review</option>
+                </select>
+              </div>
+            </div>
+            <div class="fg">
+              <label class="flabel">Fitness Level</label>
+              <select class="fsel" id="l-level">
+                <option value="beginner">Beginner-friendly</option>
+                <option value="intermediate">Intermediate</option>
+                <option value="advanced">Advanced</option>
+                <option value="all">All Levels</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" onclick="generatePlanner('life')">✨ Generate Ideas</button>
+          </div>
+        </div>
+
+        <!-- Output area -->
+        <div id="plannerOut" style="display:none">
+          <div class="planner-out-grid">
+            <div>
+              <div class="po-label">🎬 Title Ideas</div>
+              <div class="po-content" id="po-titles"></div>
+              <button class="po-copy" onclick="copyOut('po-titles',this)">Copy</button>
+            </div>
+            <div>
+              <div class="po-label">📝 Description Template</div>
+              <div class="po-content" id="po-desc"></div>
+              <button class="po-copy" onclick="copyOut('po-desc',this)">Copy</button>
+            </div>
+            <div>
+              <div class="po-label">🏷️ Tags & Hashtags</div>
+              <div class="po-content" id="po-tags"></div>
+              <button class="po-copy" onclick="copyOut('po-tags',this)">Copy</button>
+            </div>
+            <div>
+              <div class="po-label">📌 Pinned Comment</div>
+              <div class="po-content" id="po-pinned"></div>
+              <button class="po-copy" onclick="copyOut('po-pinned',this)">Copy</button>
+            </div>
+            <div>
+              <div class="po-label">📱 Shorts Caption</div>
+              <div class="po-content" id="po-shorts"></div>
+              <button class="po-copy" onclick="copyOut('po-shorts',this)">Copy</button>
+            </div>
+            <div>
+              <div class="po-label">💡 Thumbnail Text & Hook Ideas</div>
+              <div class="po-content" id="po-hook"></div>
+              <button class="po-copy" onclick="copyOut('po-hook',this)">Copy</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </main>
+</div>
+
+<script>
+// ─────────────────────────────────────────────────────────────
+// State
+// ─────────────────────────────────────────────────────────────
+let connected = false;
+let preset    = '28days';
+let selFile   = null;
+let curNiche  = 'kids';
+
+const TITLES = {
+  connect: 'Connect Channel', dashboard: 'Dashboard',
+  videos: 'Video Manager', upload: 'Upload Video',
+  analytics: 'Analytics', planner: 'Content Planner',
+};
+
+// ─────────────────────────────────────────────────────────────
+// Navigation
+// ─────────────────────────────────────────────────────────────
+function go(page) {
+  if (!connected && !['connect','planner'].includes(page)) {
+    showG('Connect your YouTube channel first to use this feature.', 'i'); return;
+  }
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(`page-${page}`)?.classList.add('active');
+  document.querySelector(`[data-page="${page}"]`)?.classList.add('active');
+  document.getElementById('ptitle').textContent = TITLES[page] || page;
+
+  if (page === 'dashboard') loadDash();
+  if (page === 'videos')    loadVideos();
+  if (page === 'analytics') loadAnalytics();
+}
+
+// ─────────────────────────────────────────────────────────────
+// Alerts
+// ─────────────────────────────────────────────────────────────
+const ALT = { e:'alert-e', s:'alert-s', i:'alert-i' };
+const ICO = { e:'⚠️', s:'✅', i:'ℹ️' };
+function showG(msg, t='e') {
+  const el = document.getElementById('gAlert');
+  el.innerHTML = `<div class="alert ${ALT[t]}">${ICO[t]} ${esc(msg)}</div>`;
+  el.style.display = 'block';
+  setTimeout(() => el.style.display = 'none', 5000);
+}
+function showA(id, msg, t='e') {
+  const el = document.getElementById(id); if (!el) return;
+  el.innerHTML = `<div class="alert ${ALT[t]}">${ICO[t]} ${esc(msg)}</div>`;
+  el.style.display = 'block';
+}
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ─────────────────────────────────────────────────────────────
+// OAuth
+// ─────────────────────────────────────────────────────────────
+async function startOAuth() {
+  try {
+    const r = await fetch('/api/auth/url');
+    const d = await r.json();
+    if (d.url) window.location.href = d.url;
+    else showG(d.error || 'Could not build OAuth URL.');
+  } catch (err) { showG('Server error: ' + err.message); }
+}
+
+async function checkConn() {
+  try {
+    const r = await fetch('/api/auth/status');
+    const d = await r.json();
+    connected = d.connected;
+    if (d.connected) {
+      setConnUI(d); go('dashboard');
+    } else {
+      setDiscUI();
+    }
+  } catch { setDiscUI(); }
+}
+
+function setConnUI(d) {
+  connected = true;
+  const sd = document.getElementById('statusDot');
+  sd.textContent = 'Connected';
+  sd.className = 'status-dot connected';
+  document.getElementById('disconnectBtn').style.display = 'inline-flex';
+  document.getElementById('connectBtn').style.display = 'none';
+  const cp = document.getElementById('cpill');
+  cp.classList.add('show');
+  if (d.channelThumbnail) document.getElementById('cpillImg').src = d.channelThumbnail;
+  document.getElementById('cpillName').textContent = d.channelTitle || 'My Channel';
+}
+
+function setDiscUI() {
+  connected = false;
+  const sd = document.getElementById('statusDot');
+  sd.textContent = 'Not connected';
+  sd.className = 'status-dot disconnected';
+  document.getElementById('disconnectBtn').style.display = 'none';
+  document.getElementById('connectBtn').style.display = 'inline-flex';
+  document.getElementById('cpill').classList.remove('show');
+}
+
+async function disconnect() {
+  if (!confirm('Disconnect your YouTube channel?')) return;
+  await fetch('/api/auth/disconnect', { method: 'POST' });
+  setDiscUI();
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-connect').classList.add('active');
+  document.getElementById('ptitle').textContent = 'Connect Channel';
+}
+
+// ─────────────────────────────────────────────────────────────
+// Dashboard
+// ─────────────────────────────────────────────────────────────
+async function loadDash() {
+  const el = document.getElementById('dashContent');
+  el.innerHTML = '<div class="loading"><div class="spinner"></div> Loading channel…</div>';
+  try {
+    const [cr, vr] = await Promise.all([
+      fetch('/api/youtube/channel'),
+      fetch('/api/youtube/videos?maxResults=5'),
+    ]);
+    const ch = await cr.json();
+    const vids = await vr.json();
+    if (ch.error) throw new Error(ch.message || ch.error);
+    const fmt = n => Number(n||0).toLocaleString();
+
+    el.innerHTML = `
+      <div class="ch-header">
+        <img src="${esc(ch.thumbnailHigh||ch.thumbnail||'')}" alt="${esc(ch.title)}" onerror="this.style.opacity=0" />
+        <div>
+          <h2>${esc(ch.title)}</h2>
+          <p>${esc(ch.customUrl||ch.id)} · ${esc(ch.country||'')} · Since ${(ch.publishedAt||'').substring(0,10)}</p>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat"><div class="stat-label">Subscribers</div><div class="stat-val">${fmt(ch.subscribers)}</div></div>
+        <div class="stat"><div class="stat-label">Total Views</div><div class="stat-val">${fmt(ch.totalViews)}</div></div>
+        <div class="stat"><div class="stat-label">Videos</div><div class="stat-val">${fmt(ch.videoCount)}</div></div>
+        <div class="stat"><div class="stat-label">Channel ID</div><div class="stat-val" style="font-size:11px;font-family:var(--mono);letter-spacing:0">${esc(ch.id)}</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">Recent Uploads</div>
+        <div class="card-sub">Your 5 most recent videos</div>
+        ${renderVids(Array.isArray(vids)?vids:[])}
+      </div>
+    `;
+  } catch(err) {
+    el.innerHTML = `<div class="alert alert-e">⚠️ ${esc(err.message)}</div>`;
+  }
+}
+
+// ─────────────────────────────────────────────────────────────
+// Videos
+// ─────────────────────────────────────────────────────────────
+async function loadVideos() {
+  const el = document.getElementById('vidContent');
+  el.innerHTML = '<div class="loading"><div class="spinner"></div> Loading videos…</div>';
+  try {
+    const r = await fetch('/api/youtube/videos?maxResults=20');
+    const d = await r.json();
+    if (d.error) throw new Error(d.message||d.error);
+    el.innerHTML = renderVids(Array.isArray(d)?d:[]);
+  } catch(err) {
+    el.innerHTML = `<div class="alert alert-e">⚠️ ${esc(err.message)}</div>`;
+  }
+}
+
+function renderVids(vids) {
+  if (!vids.length) return '<div class="empty"><div class="ei">🎬</div><p>No videos found on this channel yet.</p></div>';
+  return `<div class="vlist">` + vids.map(v => `
+    <div class="vi">
+      <img class="vi-thumb" src="${esc(v.thumbnail||'')}" alt="${esc(v.title)}" onerror="this.style.opacity=0.3" />
+      <div class="vi-info">
+        <div class="vi-title">${esc(v.title)}</div>
+        <div class="vi-meta">${(v.publishedAt||'').substring(0,10)} · <span class="badge badge-${v.privacyStatus}">${v.privacyStatus||'—'}</span></div>
+        <div class="vi-stats">
+          <span>👁 ${Number(v.views||0).toLocaleString()}</span>
+          <span>👍 ${Number(v.likes||0).toLocaleString()}</span>
+          <span>💬 ${Number(v.comments||0).toLocaleString()}</span>
+        </div>
+      </div>
+      <div class="vi-actions">
+        <button class="btn btn-ghost btn-sm" onclick="cpLink('${esc(v.youtubeUrl)}',this)">Copy Link</button>
+        <a class="btn btn-ghost btn-sm" href="${esc(v.youtubeUrl)}" target="_blank" rel="noopener">↗ Open</a>
+      </div>
+    </div>
+  `).join('') + `</div>`;
+}
+
+function cpLink(url, btn) {
+  navigator.clipboard.writeText(url).then(() => {
+    btn.textContent = '✓ Copied!';
+    btn.style.color = 'var(--green)';
+    setTimeout(() => { btn.textContent = 'Copy Link'; btn.style.color = ''; }, 2000);
+  });
+}
+
+// ─────────────────────────────────────────────────────────────
+// Upload
+// ─────────────────────────────────────────────────────────────
+function onFileSelect(input) {
+  const file = input.files[0]; if (!file) return;
+  selFile = file;
+  document.getElementById('dzText').innerHTML =
+    `<strong>${esc(file.name)}</strong> — ${(file.size/1024/1024).toFixed(1)} MB`;
+}
+
+const dz = document.getElementById('dz');
+dz.addEventListener('dragover',  e => { e.preventDefault(); dz.classList.add('over'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('over'));
+dz.addEventListener('drop', e => {
+  e.preventDefault(); dz.classList.remove('over');
+  const f = e.dataTransfer.files[0];
+  if (f?.type.startsWith('video/')) {
+    selFile = f;
+    document.getElementById('vfile').files = e.dataTransfer.files;
+    document.getElementById('dzText').innerHTML = `<strong>${esc(f.name)}</strong> — ${(f.size/1024/1024).toFixed(1)} MB`;
+  }
+});
+
+async function doUpload() {
+  document.getElementById('upAlert').style.display = 'none';
+  const title = document.getElementById('upTitle').value.trim();
+  if (!selFile) { showA('upAlert','Please select a video file.'); return; }
+  if (!title)   { showA('upAlert','Please enter a video title.'); return; }
+
+  const fd = new FormData();
+  fd.append('file',         selFile);
+  fd.append('title',        title);
+  fd.append('description',  document.getElementById('upDesc').value);
+  fd.append('tags',         document.getElementById('upTags').value);
+  fd.append('categoryId',   document.getElementById('upCat').value);
+  fd.append('privacyStatus',document.getElementById('upPrivacy').value);
+
+  const btn = document.getElementById('upBtn');
+  btn.disabled = true; btn.textContent = 'Uploading…';
+  document.getElementById('upProg').style.display = 'block';
+
+  let p = 0;
+  const iv = setInterval(() => {
+    p = Math.min(p + Math.random()*3, 88);
+    document.getElementById('progBar').style.width = p + '%';
+    document.getElementById('progTxt').textContent = `Uploading… ${Math.round(p)}%`;
+  }, 900);
+
+  try {
+    const r = await fetch('/api/upload', { method:'POST', body:fd });
+    clearInterval(iv);
+    document.getElementById('progBar').style.width = '100%';
+    document.getElementById('progTxt').textContent = 'Done!';
+    const d = await r.json();
+    if (!r.ok||d.error) throw new Error(d.message||d.error||'Upload failed');
+    showA('upAlert', `✅ Uploaded! <a href="${esc(d.youtubeUrl)}" target="_blank">View on YouTube ↗</a>`, 's');
+    document.getElementById('upTitle').value = '';
+    document.getElementById('upDesc').value  = '';
+    document.getElementById('upTags').value  = '';
+    selFile = null;
+    document.getElementById('dzText').innerHTML = '<strong>Click to choose</strong> or drag & drop a video';
+  } catch(err) {
+    clearInterval(iv);
+    showA('upAlert', err.message);
+  }
+  btn.disabled = false; btn.textContent = '⬆ Upload to YouTube';
+  setTimeout(() => document.getElementById('upProg').style.display = 'none', 3000);
+}
+
+// ─────────────────────────────────────────────────────────────
+// Analytics
+// ─────────────────────────────────────────────────────────────
+function setPreset(p, btn) {
+  preset = p;
+  document.querySelectorAll('.fp').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('customPair').style.display = p === 'custom' ? 'flex' : 'none';
+  if (p !== 'custom') loadAnalytics();
+}
+
+async function loadAnalytics() {
+  const el = document.getElementById('analyticsContent');
+  el.innerHTML = '<div class="loading"><div class="spinner"></div> Loading analytics…</div>';
+  let url = `/api/analytics?preset=${preset}`;
+  if (preset === 'custom') {
+    const s = document.getElementById('dStart').value;
+    const e = document.getElementById('dEnd').value;
+    if (!s||!e) { el.innerHTML = '<div class="alert alert-i">ℹ️ Select start and end dates.</div>'; return; }
+    url += `&startDate=${s}&endDate=${e}`;
+  }
+  try {
+    const r = await fetch(url);
+    const d = await r.json();
+    if (d.error) throw new Error(d.message||d.error);
+    renderAnalytics(d, el);
+  } catch(err) {
+    el.innerHTML = `<div class="alert alert-e">⚠️ ${esc(err.message)}</div>`;
+  }
+}
+
+function renderAnalytics(data, el) {
+  const t   = data.totals || {};
+  const fmt = n => Number(n||0).toLocaleString();
+  const fmtT = s => { const m=Math.floor(s/60),h=Math.floor(m/60); return h>0?`${h}h ${m%60}m`:`${m}m`; };
+  const daily = data.dailyData || [];
+  const maxV  = Math.max(...daily.map(d=>d.views||0), 1);
+
+  const bars = daily.map(d => {
+    const h   = Math.max(4, ((d.views||0)/maxV)*100);
+    const lbl = (d.day||'').substring(5);
+    return `<div class="bc" title="${d.day}: ${fmt(d.views)} views"><div class="b" style="height:${h}%"></div><div class="bl">${lbl}</div></div>`;
+  }).join('');
+
+  el.innerHTML = `
+    <div style="font-size:12px;color:var(--muted);margin-bottom:18px">
+      ${esc(data.startDate)} → ${esc(data.endDate)} · ${esc(data.channelTitle||'')}
+    </div>
+    <div class="stats-grid">
+      <div class="stat"><div class="stat-label">Views</div><div class="stat-val">${fmt(t.views)}</div></div>
+      <div class="stat"><div class="stat-label">Watch Time</div><div class="stat-val" style="font-size:22px">${fmtT((t.estimatedMinutesWatched||0)*60)}</div><div class="stat-sub">${fmt(t.estimatedMinutesWatched)} mins</div></div>
+      <div class="stat"><div class="stat-label">Avg View Duration</div><div class="stat-val" style="font-size:22px">${fmtT(t.averageViewDuration||0)}</div></div>
+      <div class="stat"><div class="stat-label">Likes</div><div class="stat-val">${fmt(t.likes)}</div></div>
+      <div class="stat"><div class="stat-label">Comments</div><div class="stat-val">${fmt(t.comments)}</div></div>
+      <div class="stat"><div class="stat-label">Shares</div><div class="stat-val">${fmt(t.shares)}</div></div>
+      <div class="stat"><div class="stat-label">Subs Gained</div><div class="stat-val g">${fmt(t.subscribersGained)}</div></div>
+      <div class="stat"><div class="stat-label">Subs Lost</div><div class="stat-val r">${fmt(t.subscribersLost)}</div></div>
+    </div>
+
+    ${daily.length ? `
+    <div class="chart-box">
+      <div class="chart-title">Daily Views</div>
+      <div class="bar-chart">${bars}</div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">Daily Breakdown</div>
+      <div class="card-sub">${daily.length} days</div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr>
+            <th>Date</th><th>Views</th><th>Mins Watched</th>
+            <th>Likes</th><th>Comments</th><th>Subs Gained</th>
+          </tr></thead>
+          <tbody>
+            ${daily.map(d=>`<tr>
+              <td style="color:var(--muted)">${d.day||'—'}</td>
+              <td>${fmt(d.views)}</td>
+              <td>${fmt(d.estimatedMinutesWatched)}</td>
+              <td>${fmt(d.likes)}</td>
+              <td>${fmt(d.comments)}</td>
+              <td class="g">${fmt(d.subscribersGained)}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    ` : '<div class="empty"><div class="ei">📊</div><p>No data for this period.</p></div>'}
+  `;
+}
+
+// ─────────────────────────────────────────────────────────────
+// Planner — niche switching
+// ─────────────────────────────────────────────────────────────
+function switchNiche(n) {
+  curNiche = n;
+  const niches = ['kids','edu','ent','life'];
+  niches.forEach(x => {
+    document.getElementById(`nt-${x}`).className = 'nt';
+    document.getElementById(`nf-${x}`).className = 'niche-form';
+  });
+  document.getElementById(`nt-${n}`).className = `nt active-${n}`;
+  document.getElementById(`nf-${n}`).className = 'niche-form show';
+  document.getElementById('plannerOut').style.display = 'none';
+}
+
+// ─────────────────────────────────────────────────────────────
+// Planner — AI generation
+// ─────────────────────────────────────────────────────────────
+const NICHE_META = {
+  kids: {
+    emoji: '🧒', label: 'Kids & Family',
+    tone: 'safe, friendly, fun, educational, family-appropriate, no scary or adult content, YouTube Kids compliant',
+    extra: 'Include a note about making it age-appropriate and a reminder about the YouTube Kids Made for Kids setting.',
+  },
+  edu: {
+    emoji: '📚', label: 'Education & Tutorials',
+    tone: 'clear, helpful, authoritative but accessible, structured, confidence-building',
+    extra: 'Include chapter/timestamp suggestions in the description. Suggest a "Key Takeaways" section.',
+  },
+  ent: {
+    emoji: '🎭', label: 'Entertainment & Vlogs',
+    tone: 'engaging, energetic, relatable, trending, hook-driven, shareable',
+    extra: 'Make title ideas clickbaity but honest. Include thumbnail text ideas that create curiosity.',
+  },
+  life: {
+    emoji: '💪', label: 'Lifestyle & Fitness',
+    tone: 'motivating, positive, practical, results-focused, authentic',
+    extra: 'Include a progress/before-after hook. Suggest a community CTA like "Drop your results in the comments!"',
+  },
+};
+
+const FIELDS = {
+  kids: () => ({ topic: document.getElementById('k-topic').value.trim(), format: document.getElementById('k-format').value, detail: document.getElementById('k-age').value }),
+  edu:  () => ({ topic: document.getElementById('e-topic').value.trim(), format: document.getElementById('e-format').value, detail: document.getElementById('e-audience').value }),
+  ent:  () => ({ topic: document.getElementById('n-topic').value.trim(), format: document.getElementById('n-format').value, detail: document.getElementById('n-vibe').value }),
+  life: () => ({ topic: document.getElementById('l-topic').value.trim(), format: document.getElementById('l-format').value, detail: document.getElementById('l-level').value }),
+};
+
+async function generatePlanner(niche) {
+  const { topic, format, detail } = FIELDS[niche]();
+  if (!topic) { showG(`Please enter a ${niche === 'kids' ? 'video topic' : 'topic'} first.`, 'i'); return; }
+
+  const nm  = NICHE_META[niche];
+  const btn = document.querySelector(`#nf-${niche} .btn-primary`);
+  btn.disabled = true; btn.textContent = '✨ Generating…';
+  document.getElementById('plannerOut').style.display = 'none';
+
+  const prompt = `You are an expert YouTube content strategist specializing in ${nm.label} channels.
+
+Channel niche: ${nm.label}
+Video topic: ${topic}
+Format: ${format}
+Target: ${detail}
+Tone: ${nm.tone}
+Extra guidance: ${nm.extra}
+
+Generate YouTube content metadata. Respond ONLY with a valid JSON object (no markdown, no backticks):
+{
+  "titles": "5 compelling title ideas, one per line, numbered 1-5",
+  "description": "A complete YouTube description template: strong opening hook, what the video covers, key points with timestamps placeholder [00:00], a subscribe CTA, relevant links section, and closing",
+  "tags": "25 SEO-optimized tags comma-separated, then a new line with 10 hashtags starting with #",
+  "pinned": "A pinned comment to post right after publishing — engaging, asks a question or gives a bonus tip",
+  "shorts": "A punchy Shorts caption under 160 characters with emojis",
+  "hook": "3 thumbnail text ideas (short, bold, readable) + 3 video hook line ideas for the first 10 seconds"
+}`;
+
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }],
+      }),
+    });
+    const data = await r.json();
+    const raw  = data.content?.find(b => b.type === 'text')?.text || '{}';
+    const res  = JSON.parse(raw.replace(/```json|```/g,'').trim());
+
+    document.getElementById('po-titles').textContent = res.titles  || '—';
+    document.getElementById('po-desc').textContent   = res.description || '—';
+    document.getElementById('po-tags').textContent   = res.tags    || '—';
+    document.getElementById('po-pinned').textContent = res.pinned  || '—';
+    document.getElementById('po-shorts').textContent = res.shorts  || '—';
+    document.getElementById('po-hook').textContent   = res.hook    || '—';
+    document.getElementById('plannerOut').style.display = 'block';
+    document.getElementById('plannerOut').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch(err) {
+    showG('Generation failed: ' + err.message);
+  }
+
+  btn.disabled = false; btn.textContent = '✨ Generate Ideas';
+}
+
+function copyOut(id, btn) {
+  navigator.clipboard.writeText(document.getElementById(id).textContent).then(() => {
+    btn.textContent = '✓ Copied!';
+    btn.classList.add('ok');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('ok'); }, 2000);
+  });
+}
+
+// ─────────────────────────────────────────────────────────────
+// Init
+// ─────────────────────────────────────────────────────────────
+(function init() {
+  const p = new URLSearchParams(window.location.search);
+  if (p.get('error'))     showG(decodeURIComponent(p.get('error')));
+  if (p.get('connected')) showG('YouTube channel connected!', 's');
+  if (p.get('error') || p.get('connected')) window.history.replaceState({}, '', '/');
+  checkConn();
+})();
+</script>
+</body>
+</html>
